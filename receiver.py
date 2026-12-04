@@ -3,7 +3,7 @@ import hmac
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-SECRET = "cbca80a4ea8137ccc881de75b8a09e9dfa861560446f2e7178c6083d4f43d33d"
+SECRET ="paste-your-secret-key-here"
 STATUS = 200
 DELAY = 0
 

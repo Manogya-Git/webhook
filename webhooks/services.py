@@ -3,6 +3,8 @@ import hmac
 import json
 import requests
 from .models import DeliveryAttempt
+from .url_safety import check_url, UnsafeURL
+
 
 def deliver_to_subscriber(event, subscriber):
     body = {
@@ -17,6 +19,7 @@ def deliver_to_subscriber(event, subscriber):
     headers = {
         "Content-Type": "application/json",
         "X-Webhook-Signature": signature,
+        "X-Webhook-Event-Id": str(event.id),
     }
 
     status_code = None
@@ -24,6 +27,7 @@ def deliver_to_subscriber(event, subscriber):
     error = ""
 
     try:
+        check_url(subscriber.url)
         response = requests.post(
             subscriber.url, data=raw_body, headers=headers,
             timeout=10, allow_redirects=False
@@ -32,6 +36,8 @@ def deliver_to_subscriber(event, subscriber):
         success = 200 <= status_code < 300
         if not success:
             error = f"Receiver returned {status_code}"
+    except UnsafeURL as e:
+        error = f"Blocked: {e}"
     except requests.RequestException as e:
         error = str(e)
 

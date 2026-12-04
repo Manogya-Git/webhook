@@ -1,11 +1,34 @@
 from rest_framework import serializers
 from .models import Subscriber, Event, DeliveryAttempt
+from .url_safety import check_url, UnsafeURL
 
 class SubscriberSerializer(serializers.ModelSerializer):
+    # used for listing, no secret
+    class Meta:
+        model = Subscriber
+        fields = ["id", "name", "url", "created_at"]
+
+    def validate_url(self, value):
+        try:
+            check_url(value)
+        except UnsafeURL as e:
+            raise serializers.ValidationError(str(e))
+        return value
+
+
+class SubscriberCreateSerializer(serializers.ModelSerializer):
+    # used only when creating, shows the secret once
     class Meta:
         model = Subscriber
         fields = ["id", "name", "url", "secret", "created_at"]
         read_only_fields = ["secret"]
+
+    def validate_url(self, value):
+        try:
+            check_url(value)
+        except UnsafeURL as e:
+            raise serializers.ValidationError(str(e))
+        return value
 
 class DeliveryAttemptSerializer(serializers.ModelSerializer):
     class Meta:
