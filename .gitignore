@@ -7,3 +7,8 @@ db.sqlite3
 !.env.example
 staticfiles/
 .venv/
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+dashboard/dist-ssr/
+dashboard/*.local
